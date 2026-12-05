@@ -1,5 +1,7 @@
 #include "internal.h"
 
+#include <string.h>
+
 typedef struct RvParseCandidate {
     RvAstStmt *statement;
     size_t end;
@@ -132,7 +134,15 @@ static RvAstStmt *parse_expression_statement(RvParser *parser) {
 }
 
 static RvAstStmt *parse_simple_statement(RvParser *parser) {
-    RvTokenKind kind = rv_parse_peek(parser)->kind;
+    const RvToken *start = rv_parse_peek(parser);
+    RvTokenKind kind = start->kind;
+    if (kind == RV_TOKEN_IDENTIFIER
+        && start->length == 4 && memcmp(start->spelling, "else", 4) == 0) {
+        rv_parse_fail(parser, RV_PARSE_SYNTAX, start->span,
+                      "Ruva uses 'otherwise', not 'else'");
+        return NULL;
+    }
+
     if (kind == RV_TOKEN_KEEP || kind == RV_TOKEN_VARY) {
         return parse_local(parser);
     }

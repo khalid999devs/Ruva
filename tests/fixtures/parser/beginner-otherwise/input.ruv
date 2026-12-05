@@ -1,0 +1,8 @@
+launch() {
+    vary x = 1;
+    check x > 0 {
+        show(x);
+    } else {
+        show(0);
+    }
+}
