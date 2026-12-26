@@ -75,6 +75,20 @@ RvCValue rv_c_call(RvCEmitter *emitter, const RvAstExpr *expression) {
         && expression->symbol->builtin == RV_BUILTIN_SHOW) {
         return show(emitter, expression, arguments);
     }
+    /* Count active calls after evaluating arguments. A return of any kind
+       resumes here, so early returns need no special handling. */
+    if (expression->symbol->kind != RV_SYMBOL_BUILTIN) {
+        rv_c_indent(emitter);
+        rv_c_write(emitter, "if (rt->call_depth >= 4096) {\n");
+        rv_c_indent(emitter);
+        rv_c_write(emitter, "    rv_panic(rt, \"maximum call depth exceeded\", ");
+        rv_c_location(emitter, expression->span);
+        rv_c_write(emitter, ");\n");
+        rv_c_indent(emitter);
+        rv_c_write(emitter, "}\n");
+        rv_c_indent(emitter);
+        rv_c_write(emitter, "++rt->call_depth;\n");
+    }
     RvCValue result = {.kind = RV_TYPE_VOID};
     if (expression->type.kind == RV_TYPE_VOID) {
         rv_c_indent(emitter);
@@ -95,6 +109,10 @@ RvCValue rv_c_call(RvCEmitter *emitter, const RvAstExpr *expression) {
         rv_c_location(emitter, expression->span);
     }
     rv_c_write(emitter, ");\n");
+    if (expression->symbol->kind != RV_SYMBOL_BUILTIN) {
+        rv_c_indent(emitter);
+        rv_c_write(emitter, "--rt->call_depth;\n");
+    }
     release_arguments(emitter, arguments);
     return result;
 }
