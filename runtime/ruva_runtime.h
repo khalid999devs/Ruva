@@ -48,6 +48,7 @@ typedef struct {
     FILE *output;
     FILE *errors;
     RvLocation output_location;
+    size_t call_depth;
 } RvRuntime;
 
 void rv_runtime_init(RvRuntime *runtime, FILE *output, FILE *errors);
