@@ -1,0 +1,2 @@
+craft down(n: int) -> int { give down(n + 1); }
+launch() { show(down(0)); }

@@ -185,7 +185,7 @@ launch() {
 1 5 55 6765
 ```
 
-Make sure every recursive function has a case that stops calling itself, like `n < 2` above. A function that calls itself without end makes the program crash.
+Make sure every recursive function has a case that stops calling itself, like `n < 2` above. Ruva allows up to 4096 active function calls. A deeper call stops the program with a runtime error at the call site.
 
 ## What can go in and come out
 
